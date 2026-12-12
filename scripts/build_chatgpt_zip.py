@@ -7,6 +7,10 @@
 바꾸는 것(OpenAI 공식 형식, https://developers.openai.com/plugins/build/plugins):
   - zip 맨 위에 .codex-plugin/plugin.json, skills/, .mcp.json, assets/를 둔다(.codex-plugin은 공식 '호환 형식').
   - .mcp.json의 각 서버를 {"type":"streamable-http","url",...,"extensions":{"com.openai":{"auth":{...}}}}로 쓴다.
+    zip은 Codex 호환 형식이므로 .mcp.json에 `$schema`를 넣지 않는다(공식 Codex 예시,
+    https://developers.openai.com/plugins/deploy/submission#complete-metadata-examples).
+    서버 `type`은 남긴다: 2026-12-12 ChatGPT 웹 업로드가 `$schema`만 뺀·`type`을 남긴 zip을 받았다.
+    허용 목록(MCP_*_KEYS)에 없는 키는 모두 뺀다. ChatGPT 업로드는 모르는 키를 "Extra inputs are not permitted"로 거부한다.
     auth.type=oauth, client.mode=provided, client.clientId=<--client-id>, tokenEndpointAuthMethod=none(비밀값 없는 공개 client).
     authorizationUrl·tokenUrl·baseScopes는 서버의 공개 메타데이터(RFC 9728·8414)에서 읽는다.
   - Codex 전용 oauth.client_id, .app.json(apps)은 넣지 않는다. 비밀값은 어디에도 넣지 않는다.
@@ -28,7 +32,61 @@ from pathlib import Path
 
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 SKIP_PARTS = {".DS_Store", "__pycache__", ".git"}
-SCHEMA = "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json"
+
+# Codex 호환 .mcp.json에 남길 키(공식 문서의 Codex 예시·OAuth 설정 표, 12-12 웹 업로드 성공 형식 기준). 이 밖의 키는 zip에 넣지 않는다.
+MCP_ROOT_KEYS = {"mcpServers"}
+MCP_SERVER_KEYS = {"type", "url", "extensions"}
+MCP_EXT_KEYS = {"com.openai"}
+MCP_OPENAI_KEYS = {"auth"}
+MCP_AUTH_KEYS = {"type", "authorizationUrl", "tokenUrl", "registrationUrl", "client", "authorizationServerBase",
+                 "resource", "baseScopes", "defaultScopes", "oidcEnabled", "oidcConfigurationUrl",
+                 "oidcUserinfoEndpoint", "oidcScopesSupported"}
+MCP_CLIENT_KEYS = {"mode", "clientId", "tokenEndpointAuthMethod"}
+# Codex 호환 매니페스트(.codex-plugin/plugin.json)에서 문서로 확인한 키. 모르는 키는 빼지 않고 경고만 한다.
+MANIFEST_KEYS = {"name", "version", "description", "author", "homepage", "repository", "license", "keywords",
+                 "extensions", "skills", "mcpServers", "interface", "id"}
+
+
+def _pick(obj: dict, allowed: set[str], where: str, removed: list[str]) -> dict:
+    for k in obj:
+        if k not in allowed:
+            removed.append(f"{where}.{k}" if where else k)
+    return {k: v for k, v in obj.items() if k in allowed}
+
+
+def clean_mcp(mcp: dict) -> tuple[dict, list[str]]:
+    """허용 목록에 있는 키만 남긴 .mcp.json과 뺀 키 경로 목록을 돌려준다."""
+    removed: list[str] = []
+    out = _pick(mcp, MCP_ROOT_KEYS, "", removed)
+    servers = {}
+    for name, server in out.get("mcpServers", {}).items():
+        at = f"mcpServers.{name}"
+        s = _pick(server, MCP_SERVER_KEYS, at, removed)
+        if "extensions" in s:
+            ext = _pick(s["extensions"], MCP_EXT_KEYS, f"{at}.extensions", removed)
+            if "com.openai" in ext:
+                oa = _pick(ext["com.openai"], MCP_OPENAI_KEYS, f"{at}.extensions.com.openai", removed)
+                if "auth" in oa:
+                    auth = _pick(oa["auth"], MCP_AUTH_KEYS, f"{at}.extensions.com.openai.auth", removed)
+                    if isinstance(auth.get("client"), dict):
+                        auth["client"] = _pick(auth["client"], MCP_CLIENT_KEYS,
+                                               f"{at}.extensions.com.openai.auth.client", removed)
+                    oa["auth"] = auth
+                ext["com.openai"] = oa
+            s["extensions"] = ext
+        servers[name] = s
+    out["mcpServers"] = servers
+    return out, removed
+
+
+def clean_manifest(manifest: dict) -> tuple[dict, list[str]]:
+    """`$`로 시작하는 주석성 키(`$schema` 등)와 `apps`만 빼고, 문서에 없는 키는 경고만 한다."""
+    removed = [k for k in manifest if k.startswith("$") or k == "apps"]
+    out = {k: v for k, v in manifest.items() if k not in removed}
+    unknown = sorted(set(out) - MANIFEST_KEYS)
+    if unknown:
+        print(f"주의: plugin.json에 문서로 확인 못 한 키가 있습니다(그대로 둠): {', '.join(unknown)}", file=sys.stderr)
+    return out, removed
 
 
 def fetch_json(url: str) -> dict:
@@ -66,19 +124,18 @@ def convert_mcp(codex_mcp: dict, client_id: str, only: list[str] | None) -> dict
         if only and name not in only:
             continue
         url = server["url"]
-        servers[name] = {"type": "streamable-http", "url": url,
-                         "extensions": {"com.openai": {"auth": openai_auth(url, client_id)}}}
+        servers[name] = {"type": "streamable-http", "url": url, "extensions": {"com.openai": {"auth": openai_auth(url, client_id)}}}
     if not servers:
         sys.exit("넣을 MCP 서버가 없습니다(--only 확인).")
-    return {"$schema": SCHEMA, "mcpServers": servers}
+    return clean_mcp({"mcpServers": servers})[0]
 
 
 def build(plugin: Path, out: Path, client_id: str, mcp_path: Path | None, only: list[str] | None) -> Path:
     manifest = json.loads((plugin / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
     mcp_path = mcp_path or (plugin / manifest.get("mcpServers", "./.mcp.json")).resolve()
     codex_mcp = json.loads(mcp_path.read_text(encoding="utf-8"))
+    manifest, _ = clean_manifest(manifest)
     manifest["mcpServers"] = "./.mcp.json"
-    manifest.pop("apps", None)
     entries: dict[str, bytes] = {
         ".codex-plugin/plugin.json": (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode(),
         ".mcp.json": (json.dumps(convert_mcp(codex_mcp, client_id, only), ensure_ascii=False, indent=2) + "\n").encode(),
