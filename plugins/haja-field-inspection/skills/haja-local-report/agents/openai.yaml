@@ -1,0 +1,11 @@
+interface:
+  display_name: "하자예방 보고서"
+  short_description: "메모 글로 PRUGIO 기준을 찾아 고정 양식 PPT를 만듭니다"
+  default_prompt: "Use $haja-local-report to take inspection photos and notes, search criteria with note text only through the SCONLAB field-inspection MCP, then fill the fixed PPT template with scripts/fill_report.py."
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "sconlab_field_inspection"
+      description: "SCONLAB 하자예방지원점검 MCP(메모 글만 전송); SCONLAB OAuth"
+      transport: "streamable_http"
+      url: "https://smart-con-lab.com/api/field-inspection-plugin/mcp"

@@ -1,0 +1,18 @@
+{
+  "name": "sconlab-haja",
+  "owner": {
+    "name": "SCONLAB"
+  },
+  "metadata": {
+    "description": "SCONLAB 하자예방지원점검 플러그인 마켓플레이스"
+  },
+  "plugins": [
+    {
+      "name": "haja-field-inspection",
+      "source": "./plugins/haja-field-inspection",
+      "description": "하자예방지원점검: 사진은 내 작업공간에만 두고 메모 글로 PRUGIO 기준을 찾아 고정 양식 PPT 보고서를 만듭니다.",
+      "version": "0.1.0",
+      "category": "productivity"
+    }
+  ]
+}
