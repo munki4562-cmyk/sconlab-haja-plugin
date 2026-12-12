@@ -55,7 +55,8 @@ class BuildChatgptZipTest(unittest.TestCase):
         self.assertNotIn("$schema", self.mcp)
         self.assertEqual(set(self.mcp), {"mcpServers"})
         for server in self.mcp["mcpServers"].values():
-            self.assertEqual(set(server), {"url", "extensions"})
+            self.assertEqual(set(server), {"type", "url", "extensions"})
+            self.assertEqual(server["type"], "streamable-http")  # 12-12 웹 업로드 성공 형식: type 유지
             self.assertNotIn("oauth", server)  # Codex·Claude 전용 칸은 넣지 않는다
 
     def test_mcp_keeps_server_url_and_client(self) -> None:
@@ -96,10 +97,10 @@ class CleanMcpTest(unittest.TestCase):
             }},
         }
         clean, removed = bcz.clean_mcp(dirty)
-        self.assertEqual(clean, {"mcpServers": {"s": {"url": "https://example.com/mcp",
+        self.assertEqual(clean, {"mcpServers": {"s": {"type": "streamable-http", "url": "https://example.com/mcp",
                                                       "extensions": {"com.openai": {"auth": FAKE_AUTH}}}}})
         self.assertEqual(sorted(removed), sorted([
-            "$schema", "mcpServers.s.type", "mcpServers.s.oauth", "mcpServers.s.extensions.org.example",
+            "$schema", "mcpServers.s.oauth", "mcpServers.s.extensions.org.example",
             "mcpServers.s.extensions.com.openai.other", "mcpServers.s.extensions.com.openai.auth.note",
             "mcpServers.s.extensions.com.openai.auth.client.secret"]))
 

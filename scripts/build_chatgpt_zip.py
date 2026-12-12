@@ -6,9 +6,10 @@
 
 바꾸는 것(OpenAI 공식 형식, https://developers.openai.com/plugins/build/plugins):
   - zip 맨 위에 .codex-plugin/plugin.json, skills/, .mcp.json, assets/를 둔다(.codex-plugin은 공식 '호환 형식').
-  - .mcp.json의 각 서버를 {"url",...,"extensions":{"com.openai":{"auth":{...}}}}로 쓴다.
-    zip은 Codex 호환 형식이므로 .mcp.json에 `$schema`와 서버별 `type`을 넣지 않는다(공식 Codex 예시 그대로,
+  - .mcp.json의 각 서버를 {"type":"streamable-http","url",...,"extensions":{"com.openai":{"auth":{...}}}}로 쓴다.
+    zip은 Codex 호환 형식이므로 .mcp.json에 `$schema`를 넣지 않는다(공식 Codex 예시,
     https://developers.openai.com/plugins/deploy/submission#complete-metadata-examples).
+    서버 `type`은 남긴다: 2026-12-12 ChatGPT 웹 업로드가 `$schema`만 뺀·`type`을 남긴 zip을 받았다.
     허용 목록(MCP_*_KEYS)에 없는 키는 모두 뺀다. ChatGPT 업로드는 모르는 키를 "Extra inputs are not permitted"로 거부한다.
     auth.type=oauth, client.mode=provided, client.clientId=<--client-id>, tokenEndpointAuthMethod=none(비밀값 없는 공개 client).
     authorizationUrl·tokenUrl·baseScopes는 서버의 공개 메타데이터(RFC 9728·8414)에서 읽는다.
@@ -32,9 +33,9 @@ from pathlib import Path
 FIXED_TIME = (2026, 1, 1, 0, 0, 0)
 SKIP_PARTS = {".DS_Store", "__pycache__", ".git"}
 
-# Codex 호환 .mcp.json에 남길 키(공식 문서의 Codex 예시·OAuth 설정 표 기준). 이 밖의 키는 zip에 넣지 않는다.
+# Codex 호환 .mcp.json에 남길 키(공식 문서의 Codex 예시·OAuth 설정 표, 12-12 웹 업로드 성공 형식 기준). 이 밖의 키는 zip에 넣지 않는다.
 MCP_ROOT_KEYS = {"mcpServers"}
-MCP_SERVER_KEYS = {"url", "extensions"}
+MCP_SERVER_KEYS = {"type", "url", "extensions"}
 MCP_EXT_KEYS = {"com.openai"}
 MCP_OPENAI_KEYS = {"auth"}
 MCP_AUTH_KEYS = {"type", "authorizationUrl", "tokenUrl", "registrationUrl", "client", "authorizationServerBase",
@@ -123,7 +124,7 @@ def convert_mcp(codex_mcp: dict, client_id: str, only: list[str] | None) -> dict
         if only and name not in only:
             continue
         url = server["url"]
-        servers[name] = {"url": url, "extensions": {"com.openai": {"auth": openai_auth(url, client_id)}}}
+        servers[name] = {"type": "streamable-http", "url": url, "extensions": {"com.openai": {"auth": openai_auth(url, client_id)}}}
     if not servers:
         sys.exit("넣을 MCP 서버가 없습니다(--only 확인).")
     return clean_mcp({"mcpServers": servers})[0]

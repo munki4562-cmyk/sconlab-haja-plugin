@@ -61,8 +61,8 @@ ChatGPT 웹 업로드가 `.mcp.json: `$schema` is invalid: Extra inputs are not 
 
 | zip 안 파일 | 키 | 처리 | 상태 | 근거 |
 |---|---|---|---|---|
-| `.mcp.json` 맨 위 | `$schema` | **뺌** | 확인: Codex 형식은 스키마를 넣지 않음, 실제 업로드에서 거부됨 | https://developers.openai.com/plugins/deploy/submission#complete-metadata-examples |
-| `.mcp.json` 서버 | `type`(`streamable-http`) | **뺌** | 확인: 공식 Codex `.mcp.json` 예시는 서버에 `url`·`extensions`만 두고, 패키징 문서는 "portable MCP format also declares a transport `type`"라고 Agent Plugins 형식만의 칸으로 적음. 단, `type`이 있으면 업로드가 거부되는지는 미확인(이번 오류 문구에는 없었음) | https://developers.openai.com/plugins/build/plugins#plugin-creator-output, 위 제출 문서 |
+| `.mcp.json` 맨 위 | `$schema` | **뺌** | 확인: Codex 형식은 스키마를 넣지 않음, 실제 업로드에서 거부됨. 12-12 행님 웹 업로드 성공: `$schema` 제거·`type` 유지 | https://developers.openai.com/plugins/deploy/submission#complete-metadata-examples |
+| `.mcp.json` 서버 | `type`(`streamable-http`) | 남김 | 확인: 2026-12-12 행님 ChatGPT 웹 업로드 성공(`$schema` 제거·`type` 유지 zip, MCP 서버 1·스킬 1 인식). 공식 Codex 예시에는 `type`이 없지만 있어도 받아들여짐 | 실제 업로드 결과, https://developers.openai.com/plugins/deploy/submission#complete-metadata-examples |
 | `.mcp.json` 서버 | `url`, `extensions.com.openai.auth` | 남김 | 확인 | 위 두 문서 |
 | `.mcp.json` `auth` | `type`, `authorizationUrl`, `tokenUrl`, `client`, `baseScopes`(그 밖에 표에 있는 `registrationUrl`·`authorizationServerBase`·`resource`·`defaultScopes`·`oidc*`도 허용) | 남김. 표에 없는 키는 뺌 | 확인(OAuth configuration reference 표) | https://developers.openai.com/plugins/build/plugins#oauth-configuration-reference |
 | `.mcp.json` `auth.client` | `mode`, `clientId`, `tokenEndpointAuthMethod` | 남김. 그 밖은 뺌 | 확인(같은 표) | 같은 문서 |
