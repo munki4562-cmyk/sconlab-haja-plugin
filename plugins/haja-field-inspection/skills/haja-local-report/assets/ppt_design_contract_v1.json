@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "contract_id": "ppt_design_contract_v1",
+  "version": "ppt_design_contract_v1",
+  "schema_version": 1,
+  "description": "하자예방지원점검 Work-authored PowerPoint 공통 디자인 계약",
+  "fonts": {
+    "body": "Paperlogy 4 Regular",
+    "label": "Paperlogy 5 Medium",
+    "heading": "Paperlogy 6 SemiBold",
+    "display": "Paperlogy 7 Bold",
+    "source": "Paperlogy 4 Regular"
+  },
+  "font_family": "Paperlogy",
+  "font_files": {
+    "body": "Paperlogy-4Regular.ttf",
+    "label": "Paperlogy-5Medium.ttf",
+    "heading": "Paperlogy-6SemiBold.ttf",
+    "display": "Paperlogy-7Bold.ttf"
+  },
+  "font_weights": {
+    "body": 400,
+    "label": 500,
+    "heading": 600,
+    "display": 700
+  },
+  "minimum_font_size": {
+    "body": 8.2,
+    "source": 7.8
+  },
+  "photo_fit": "contain",
+  "max_photos_per_item": 4,
+  "min_gutter_px": 8,
+  "colors": {
+    "page_background": "#F2F5F7",
+    "surface": "#FFFFFF",
+    "text": "#111315",
+    "muted_text": "#68737D",
+    "accent": "#0066CC",
+    "criteria_panel": "#F4F6F7",
+    "no_match_panel": "#F4F6F7",
+    "divider": "#C7CED4"
+  },
+  "spacing": {
+    "page_gutter_px": 32,
+    "panel_gutter_px": 16,
+    "section_gap_px": 12,
+    "row_gap_px": 8,
+    "photo_gap_px": 8
+  },
+  "density_limits": {
+    "criteria_rows_min": 1,
+    "criteria_rows_max": 6,
+    "recommendation_max_chars": 600,
+    "headline_max_chars": 120,
+    "summary_max_chars": 600,
+    "row_label_max_chars": 64,
+    "row_value_max_chars": 600,
+    "check_points_max": 6,
+    "unsupported_aspects_max": 6,
+    "standard_context_max": 4,
+    "standard_context_item_max_chars": 160,
+    "deviation_max": 4,
+    "deviation_item_max_chars": 160,
+    "source_trail_max": 6,
+    "narrative_label_max_chars": 24
+  },
+  "allowed_layout_ids": [
+    "criteria_rich_text",
+    "criteria_compact",
+    "criteria_compact_visual",
+    "criteria_two_landscape",
+    "partial_criteria",
+    "no_match_photo_focus",
+    "record_single",
+    "record_two_landscape",
+    "record_two_portrait",
+    "criteria_text_only",
+    "record_text_only"
+  ],
+  "layouts": {
+    "criteria_rich_text": {
+      "modes": [
+        "direct_criteria"
+      ],
+      "min_rows": 1,
+      "max_rows": 6,
+      "min_photos": 1,
+      "max_photos": 4,
+      "criteria_visual": "forbidden",
+      "photo_arrangement": "adaptive"
+    },
+    "criteria_compact": {
+      "modes": [
+        "direct_criteria"
+      ],
+      "min_rows": 1,
+      "max_rows": 1,
+      "min_photos": 1,
+      "max_photos": 4,
+      "criteria_visual": "forbidden",
+      "photo_arrangement": "adaptive"
+    },
+    "criteria_compact_visual": {
+      "modes": [
+        "direct_criteria"
+      ],
+      "min_rows": 1,
+      "max_rows": 3,
+      "min_photos": 1,
+      "max_photos": 4,
+      "criteria_visual": "required",
+      "criteria_visual_placement": "centered_hero",
+      "criteria_visual_frame": {
+        "min_width": 4.5,
+        "min_height": 1.56
+      },
+      "photo_arrangement": "adaptive"
+    },
+    "criteria_two_landscape": {
+      "modes": [
+        "direct_criteria"
+      ],
+      "min_rows": 1,
+      "max_rows": 6,
+      "min_photos": 2,
+      "max_photos": 2,
+      "photo_orientation": "landscape",
+      "criteria_visual": "optional",
+      "photo_arrangement": "vertical_stack"
+    },
+    "partial_criteria": {
+      "modes": [
+        "partial_criteria"
+      ],
+      "min_rows": 0,
+      "max_rows": 0,
+      "min_photos": 1,
+      "max_photos": 4,
+      "criteria_visual": "optional",
+      "requires_unsupported_aspects": false,
+      "criteria_input": "AI 권장안·담당자 확인",
+      "recommendation": "partial evidence grounded guidance",
+      "photo_arrangement": "split_recommendation"
+    },
+    "no_match_photo_focus": {
+      "modes": [
+        "no_direct_match",
+        "search_unavailable"
+      ],
+      "min_rows": 0,
+      "max_rows": 0,
+      "min_photos": 1,
+      "max_photos": 4,
+      "criteria_visual": "forbidden",
+      "criteria_input": "담당자 작성",
+      "photo_arrangement": "split_input"
+    },
+    "record_single": {
+      "modes": [
+        "record_only"
+      ],
+      "min_rows": 0,
+      "max_rows": 0,
+      "min_photos": 1,
+      "max_photos": 1,
+      "criteria_visual": "forbidden",
+      "photo_arrangement": "full_width"
+    },
+    "record_two_landscape": {
+      "modes": [
+        "record_only"
+      ],
+      "min_rows": 0,
+      "max_rows": 0,
+      "min_photos": 2,
+      "max_photos": 2,
+      "photo_orientation": "landscape",
+      "criteria_visual": "forbidden",
+      "photo_arrangement": "horizontal_pair"
+    },
+    "record_two_portrait": {
+      "modes": [
+        "record_only"
+      ],
+      "min_rows": 0,
+      "max_rows": 0,
+      "min_photos": 2,
+      "max_photos": 2,
+      "photo_orientation": "portrait",
+      "criteria_visual": "forbidden",
+      "photo_arrangement": "horizontal_pair"
+    },
+    "criteria_text_only": {
+      "modes": [
+        "direct_criteria",
+        "partial_criteria"
+      ],
+      "min_rows": 0,
+      "max_rows": 6,
+      "min_photos": 0,
+      "max_photos": 0,
+      "criteria_visual": "forbidden",
+      "requires_unsupported_aspects": false,
+      "photo_arrangement": "none"
+    },
+    "record_text_only": {
+      "modes": [
+        "record_only",
+        "no_direct_match",
+        "search_unavailable"
+      ],
+      "min_rows": 0,
+      "max_rows": 0,
+      "min_photos": 0,
+      "max_photos": 0,
+      "criteria_visual": "forbidden",
+      "photo_arrangement": "none"
+    }
+  }
+}

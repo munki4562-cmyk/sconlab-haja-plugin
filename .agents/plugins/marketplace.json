@@ -1,0 +1,20 @@
+{
+  "name": "sconlab-haja",
+  "interface": {
+    "displayName": "SCONLAB 하자예방지원점검"
+  },
+  "plugins": [
+    {
+      "name": "haja-field-inspection",
+      "source": {
+        "source": "local",
+        "path": "./plugins/haja-field-inspection"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

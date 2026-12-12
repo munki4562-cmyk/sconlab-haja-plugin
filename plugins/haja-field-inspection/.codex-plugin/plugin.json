@@ -1,0 +1,25 @@
+{
+  "name": "haja-field-inspection",
+  "version": "0.1.0",
+  "description": "하자예방지원점검. 사진은 서버로 보내지 않고 메모 글만 스콘랩 MCP로 보내 PRUGIO 기준 원문을 찾은 뒤, 고정 양식 스크립트로 PPT 보고서를 만듭니다.",
+  "author": {
+    "name": "SCONLAB"
+  },
+  "keywords": ["하자예방지원점검", "현장점검", "PRUGIO", "PPT", "SCONLAB"],
+  "skills": "./skills/",
+  "mcpServers": "./codex.mcp.json",
+  "interface": {
+    "displayName": "하자예방지원점검",
+    "shortDescription": "메모로 기준을 찾고 PPT 보고서를 만듭니다",
+    "longDescription": "현장 사진과 메모를 항목별로 접수하고, '점검 끝'이라고 하면 메모 글만 스콘랩 하자예방지원점검 MCP로 보내 PRUGIO 당사 기준 원문을 찾습니다. 사진은 내 PC·대화 안에만 두고 서버로 보내지 않습니다. 보고서는 고정 양식 스크립트(fill_report.py)가 칸만 채워 PPT로 만들고, 인용 원문·수치·단위를 검색 응답과 대조합니다. 스콘랩 로그인과 하자예방지원점검 권한이 필요합니다. 결과는 직원 검토 전 초안입니다.",
+    "developerName": "SCONLAB",
+    "category": "Productivity",
+    "capabilities": [],
+    "composerIcon": "./assets/icon.png",
+    "logo": "./assets/icon.png",
+    "defaultPrompt": [
+      "하자예방 점검 시작, 현장은 ○○ 푸르지오",
+      "점검 끝. 기준 찾아서 보고서 PPT 만들어 줘."
+    ]
+  }
+}

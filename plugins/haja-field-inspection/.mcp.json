@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "sconlab_field_inspection": {
+      "type": "http",
+      "url": "https://smart-con-lab.com/api/field-inspection-plugin/mcp",
+      "oauth": {
+        "clientId": "sconlab-field-inspection-claude"
+      }
+    }
+  }
+}
