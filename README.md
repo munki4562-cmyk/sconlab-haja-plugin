@@ -68,5 +68,6 @@ PC 웹에서 한 번 설치하면 휴대폰 앱에서도 씁니다. 방법은 �
 
 - `python3 scripts/check_skill_sync.py` — 스킬이 원본 저장소와 같은 파일인지 체크섬 대조(`--github`면 GitHub 원본과 직접 대조).
 - `python3 scripts/build_zips.py` — `dist/`에 업로드용 zip 세 개(claude.ai 스킬, claude.ai 플러그인, ChatGPT 플러그인)를 만듭니다.
-- `scripts/build_chatgpt_zip.py` — Codex 플러그인 폴더를 ChatGPT 업로드용 zip으로 바꿉니다.
+- `scripts/build_chatgpt_zip.py` — Codex 플러그인 폴더를 ChatGPT 업로드용 zip으로 바꿉니다 zip 안 `.mcp.json`에는 허용 키만 남깁니다(`$schema`·서버 `type` 등은 빼서 "Extra inputs are not permitted" 거부를 막음). 원본 파일은 그대로입니다.
+- `python3 -m unittest discover -s tests -v` — ChatGPT zip 시험(네트워크 없이 `.mcp.json` 키·주소·client와 원본 불변 확인).
 - 형식·지원 범위 근거: [docs/platform-support.md](docs/platform-support.md)
