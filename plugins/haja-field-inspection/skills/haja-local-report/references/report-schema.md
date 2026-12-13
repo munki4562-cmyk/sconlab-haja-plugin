@@ -24,7 +24,7 @@ AI가 채우는 칸은 아래뿐이다. 좌표·글꼴·색은 스크립트가 �
 
 ## evidence.json (`--evidence`)
 
-하자예방지원점검 MCP의 `search_field_inspection_evidence`·`get_field_inspection_evidence` 응답(structuredContent)을 그대로 저장한 파일이다. 여러 응답이면 JSON 배열로 묶는다. 스크립트가 `evidence_id`별 원문(`text`·`source_span`·`source_spans[].text`), `source_content_sha256`, `source_complete`, `text_truncated`, `source_text_kind`, `source_title`, `source_page`를 찾아 아래를 대조한다. 하나라도 틀리면 PPT를 만들지 않고 종료 코드 3으로 끝난다.
+하자예방지원점검 MCP의 `search_field_inspection_evidence`·`get_field_inspection_evidence` 응답(structuredContent)을 그대로 저장한 파일이다. 여러 응답이면(잘린 원문을 `continuation`으로 이어 읽은 페이지 포함) 부른 순서대로 JSON 배열로 묶는다. 같은 `evidence_id`가 검색 미리보기(잘림)와 상세조회(완전)에 함께 있으면 스크립트가 완전한 원문을 쓴다. 스크립트가 `evidence_id`별 원문(`text`·`source_span`·`source_spans[].text`), `source_content_sha256`, `source_complete`, `text_truncated`, `source_text_kind`, `source_title`, `source_page`를 찾아 아래를 대조한다. 하나라도 틀리면 PPT를 만들지 않고 종료 코드 3으로 끝난다.
 
 - 인용 ID가 응답에 있는가, 원문 sha256이 응답의 `source_content_sha256`과 같은가
 - direct 근거가 잘리지 않은 현행 원문인가(summary/label 금지)
