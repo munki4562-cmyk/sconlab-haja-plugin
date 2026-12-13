@@ -167,7 +167,8 @@ def collect_evidence(data) -> dict[str, dict]:
                 "kind": node.get("source_text_kind"),
             }
             prev = found.get(eid)
-            rank = lambda e: (e["complete"] is True, not e["preview"], len(e["text"]))  # noqa: E731
+            # 완전한 원문 > 잘리지 않은 원문 > 미리보기 아님 > 긴 원문. 검색 미리보기(잘림)와 상세조회·이어읽기(완전)가 함께 있으면 상세조회를 쓴다.
+            rank = lambda e: (e["complete"] is True, e["truncated"] is not True, not e["preview"], len(e["text"]))  # noqa: E731
             if prev is None or rank(entry) > rank(prev):
                 found[eid] = entry
         for value in node.values():

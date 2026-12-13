@@ -18,9 +18,15 @@ AI는 `report.json`의 칸만 채운다. PPT를 직접 그리거나 모양을 �
      {"photo_mode":"text_only","inspection_items":[{"item_id":"001","observation":"원문 메모 그대로","location":"욕실","criteria_focus":"세면볼 접합부 코킹 시공 기준"}]}
      ```
      `photo_check_id`·`photos`는 넣지 않는다. 응답의 `photo_mode`가 `text_only`, `photos_received`가 0인지 본다.
-   - 원문이 잘렸거나(`source_spans_truncated`) 더 필요하면 후보 ID로 `get_field_inspection_evidence`만 부른다. 같은 검색을 반복하지 않는다.
+   - **잘린 원문은 이어 읽는다.** 점검 쟁점에 쓸 만한 후보(문서명·쪽·`match_proof`로 판단) 가운데 `source_complete=false`, `excerpt_truncated=true`, `source_spans_truncated=true` 중 하나라도 있는 후보는 근거로 쓰기 전에 그 ID를 모아 `get_field_inspection_evidence`를 부른다(항목당 후보 최대 8개, 한 번에 모아서).
+     ```json
+     {"evidence_set_id":"최신 응답의 evidence_set_id","items":[{"item_id":"001","candidate_ids":["잘린 후보 ID", "…"]}]}
+     ```
+     응답에 `continuation`이 있으면 그 `arguments`를 고치지 말고 그대로 다시 불러 `continuation`이 없어질 때까지 이어 읽는다. 같은 검색은 반복하지 않는다.
+   - 상세 응답에서 `source_complete=true`이고 span의 `text_truncated=false`인 원문이 완전한 원문이다. `unavailable_candidates`에 오른 후보, 이어 읽어도 잘린 후보는 근거로 쓰지 않는다. `text_ref_span_id`는 같은 후보의 그 span 글 전체와 같다는 뜻이다(잘림 아님).
+   - 미리보기가 잘린 채로 "근거가 적다"고 끝내지 않는다. 잘린 후보를 다 이어 읽은 뒤에 근거 수를 정한다.
    - 후보가 없거나 모두 부적합한 항목만 `rescue_field_inspection_evidence`에 사진에서 본 위치·부재·공간관계를 **글로** 보낸다.
-   - 검색·상세조회 응답(structuredContent)은 `evidence.json`으로 저장해 둔다(5단계 대조용).
+   - 검색·상세조회 응답(structuredContent)은 모두(이어 읽은 페이지 포함) 부른 순서대로 JSON 배열 하나에 담아 `evidence.json`으로 저장해 둔다(4단계 대조용). 같은 ID는 스크립트가 완전한 원문을 골라 쓴다.
    - MCP가 없으면 PRUGIO Ontology MCP `batch_search_prugio_candidates`(routing_mode `field_inspection_criteria`)에 q1=원문 메모, q2=중립 기준 쟁점으로 부른다.
 3. **문안**: 항목마다 mode를 정한다.
    - `direct_criteria`: 점검 부위·쟁점을 직접 다루는 완전한 원문이 있을 때만. 기준행 값은 원문 문장 그대로 쓴다.
@@ -29,6 +35,12 @@ AI는 `report.json`의 칸만 채운다. PPT를 직접 그리거나 모양을 �
    - `search_unavailable`: 검색이 실패했을 때. 기준 없음으로 단정하지 않는다.
    - `record_only`: 전경·공정 현황처럼 판정이 없는 메모. 기준·근거를 넣지 않는다.
    - `citations`에는 `evidence_id`, 문서명, 쪽, **원문 그대로의 quote**를 넣는다. 원문에 없는 수치·단위·조건을 만들지 않는다.
+   - **근거를 고르는 범위**: 처음부터 완전했던 원문과 이어 읽어 완전해진 원문을 모두 본다.
+     - `direct_criteria` 항목이면, 쟁점을 직접 다루는 문장을 다른 완전한 원문(같은 문서의 다른 쪽 포함)에서도 찾아 기준행으로 더한다.
+     - 직접 기준이 없고 이어 읽은 원문이 쟁점 일부만 다루면 `partial_criteria`로 둔다. 그 문장을 그대로 "확인된 범위"에 옮기고, 남은 쟁점은 "미확인 범위"에 적는다.
+     - 어느 쪽이든 원문 문장 그대로만 옮긴다. 줄이거나 바꿔 쓰거나 여러 문장을 합치지 않는다. 원문의 앞머리 기호(`-`, `1)`)만 뺄 수 있다.
+     - 기준행은 최대 6개, 근거문서(`sources`)는 최대 3개다. 넘치면 쟁점에 가장 직접적인 것만 남긴다. 표판과 본문판처럼 같은 내용이 겹치면 한 번만 쓴다.
+   - **근거로 세지 않는 원문**: 목록·제목만 있는 원문(예: "발코니 핸드레일 설치 기준 [기술검토서] … LIST", 자재·제품 이름만 나열한 쪽)은 기준 문장이 아니다. 기준행·근거문서에 넣지 않는다. 목록이 가리키는 문서가 후보에 있으면 그 원문을 읽는다. 검토 배경·작성자·결재란·적용 시점 같은 문장도 기준행에 넣지 않는다.
 4. **양식 채우기**: `references/report-schema.md` 형식으로 `report.json`을 쓰고 실행한다.
 
    ```bash
